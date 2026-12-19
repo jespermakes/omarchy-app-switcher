@@ -19,6 +19,11 @@ Item {
   property string pendingClass: ""
   property string pendingWorkspace: ""
   property string pendingMonitor: ""
+  // The pointer selects an icon only once it moves. The panel opens under a
+  // still pointer, and a hover from that alone would steal the selection.
+  property bool pointerSeen: false
+  property point pointerStart: Qt.point(0, 0)
+  property bool pointerMoved: false
 
   readonly property int iconSize: Style.space(56)
   readonly property int cellSize: Style.space(76)
@@ -200,6 +205,18 @@ Item {
     root.pendingMonitor = app ? app.monitor : ""
   }
 
+  function pointerMovedTo(x, y) {
+    if (root.pointerMoved) return true
+    if (!root.pointerSeen) {
+      root.pointerSeen = true
+      root.pointerStart = Qt.point(x, y)
+      return false
+    }
+    if (Math.abs(x - root.pointerStart.x) + Math.abs(y - root.pointerStart.y) > 4)
+      root.pointerMoved = true
+    return root.pointerMoved
+  }
+
   function cycle(delta) {
     if (appModel.count === 0) return
     root.selectedIndex = (root.selectedIndex + delta + appModel.count) % appModel.count
@@ -209,6 +226,8 @@ Item {
     if (root.shell && root.shell.appLibrary && typeof root.shell.appLibrary.refreshIcons === "function")
       root.shell.appLibrary.refreshIcons()
     root.collectApps()
+    root.pointerSeen = false
+    root.pointerMoved = false
     root.selectedIndex = delta < 0
       ? Math.max(0, appModel.count - 1)
       : (appModel.count > 1 ? 1 : 0)
@@ -404,7 +423,13 @@ Item {
               anchors.fill: parent
               hoverEnabled: true
               cursorShape: Qt.PointingHandCursor
-              onEntered: root.selectedIndex = cell.index
+              onEntered: function() {
+                if (root.pointerMoved) root.selectedIndex = cell.index
+              }
+              onPositionChanged: function(mouse) {
+                var p = mapToItem(null, mouse.x, mouse.y)
+                if (root.pointerMovedTo(p.x, p.y)) root.selectedIndex = cell.index
+              }
               onClicked: {
                 root.selectedIndex = cell.index
                 root.commitSwitch()
