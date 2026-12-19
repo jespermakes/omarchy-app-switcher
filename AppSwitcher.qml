@@ -137,7 +137,12 @@ Item {
     else if (appId)
       root.dispatchLua("hl.dsp.focus({ window = \"class:" + String(appId).replace(/"/g, "") + "\" })")
     // Floating workspaces: focus alone leaves the window behind the others.
-    root.dispatchLua("hl.dsp.window.bring_to_top()")
+    // Raise it by address: each dispatch runs as its own hyprctl process, so
+    // a plain bring_to_top() can land before the focus and raise the old window.
+    if (addr)
+      root.dispatchLua("hl.dsp.window.alter_zorder({ mode = \"top\", window = \"address:" + addr + "\" })")
+    else
+      root.dispatchLua("hl.dsp.window.bring_to_top()")
   }
 
   function rememberSelection() {

@@ -91,7 +91,7 @@ The overlay takes exclusive keyboard while open, so Hyprland cannot focus anothe
 1. focus that monitor
 2. focus that workspace
 3. focus that window by address (`hl.dsp.focus`)
-4. bring it to the top (`hl.dsp.window.bring_to_top`), so it also comes forward on a floating workspace, where focus alone leaves it behind the other windows
+4. raise it by address (`hl.dsp.window.alter_zorder`), so it also comes forward on a floating workspace, where focus alone leaves it behind the other windows
 
 That is why apps on another workspace or screen still get you there.
 
